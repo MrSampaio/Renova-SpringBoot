@@ -1,6 +1,6 @@
 package com.renova.renova.features.user;
 
-import com.renova.renova.features.user.dto.UserUpdateDTO;
+import com.renova.renova.features.user.dto.UpdateProfileRequest;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -30,7 +30,7 @@ public class UserController {
     @PutMapping("/me")
     public ResponseEntity<User> updateMyProfile(
             @AuthenticationPrincipal User loggedUser,
-            @RequestBody @Valid UserUpdateDTO data) {
+            @RequestBody @Valid UpdateProfileRequest data) {
 
         User updatedUser = userService.updateProfile(loggedUser.getEmail(), data);
         return ResponseEntity.ok(updatedUser);
