@@ -1,5 +1,6 @@
 package com.renova.renova.security;
 
+import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -40,6 +41,7 @@ public class SecurityConfig {
                         .requestMatchers("/error").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/register-costumer").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/auth/register-employee").hasRole("EMPLOYEE")
                         .requestMatchers(HttpMethod.POST, "/auth/logout").permitAll()
                         .requestMatchers(HttpMethod.GET, "/images/products/**").permitAll()
 //                        .requestMatchers(HttpMethod.GET, "/images/products/**", "/uploads/images/products/**").permitAll()

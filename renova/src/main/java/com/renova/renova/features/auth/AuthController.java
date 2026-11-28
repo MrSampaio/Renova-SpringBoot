@@ -1,7 +1,8 @@
 package com.renova.renova.features.auth;
 
-import com.renova.renova.features.auth.dto.LoginRequest;
 import com.renova.renova.features.auth.dto.CostumerRegistrationRequest;
+import com.renova.renova.features.auth.dto.EmployeeRegistrationRequest;
+import com.renova.renova.features.auth.dto.LoginRequest;
 import com.renova.renova.features.user.User;
 import com.renova.renova.features.user.UserRepository;
 import com.renova.renova.features.user.UserRole;
@@ -10,6 +11,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -18,6 +20,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Map;
 import java.util.Objects;
 
 @RestController
@@ -35,6 +38,9 @@ public class AuthController {
 
     @Autowired
     TokenService tokenService;
+
+    @Autowired
+    AuthService authService;
 
     @PostMapping("/login")
     public ResponseEntity<Void> login(@RequestBody @Valid LoginRequest data, HttpServletResponse response) {
@@ -64,6 +70,17 @@ public class AuthController {
         this.addJwtCookie(response, token);
 
         return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/register-employee")
+    public ResponseEntity<?> registerEmployee(@RequestBody @Valid EmployeeRegistrationRequest data) {
+        try {
+            this.authService.registerEmployee(data);
+            return ResponseEntity.status(HttpStatus.CREATED).build();
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("message", e.getMessage()));
+        }
     }
 
     @PostMapping("/logout")
