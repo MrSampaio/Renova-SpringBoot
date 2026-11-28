@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.Set;
 
 @Service
-public class OrderService {
+public class OrderService{
 
     @Autowired
     private OrderRepository orderRepository;
