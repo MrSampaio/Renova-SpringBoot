@@ -16,6 +16,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -23,7 +24,7 @@ import java.util.List;
 import java.util.Set;
 
 @Service
-public class OrderService{
+public class OrderService {
 
     @Autowired
     private OrderRepository orderRepository;
@@ -66,9 +67,9 @@ public class OrderService{
         cart.getProducts().removeIf(item -> uniqueProductIds.contains(item.getProductId()));
         cartRepository.save(cart);
 
-        double total = selectedProducts.stream()
-                .mapToDouble(Product::getPrice)
-                .sum();
+        BigDecimal total = selectedProducts.stream()
+                .map(Product::getPrice)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         LocalDateTime now = LocalDateTime.now();
 

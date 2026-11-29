@@ -30,7 +30,7 @@ public class ProductService {
         Product product = new Product();
         product.setProductName(request.productName());
         product.setDescription(request.description());
-        product.setPrice(request.price().doubleValue());
+        product.setPrice(request.price());
         product.setCategory(ProductCategories.valueOf(request.category().toUpperCase()));
         product.setCondition(ProductConditions.valueOf(request.condition().toUpperCase()));
         product.setSizeType(request.sizeType());
@@ -111,7 +111,7 @@ public class ProductService {
 
         product.setProductName(request.productName());
         product.setDescription(request.description());
-        product.setPrice(request.price().doubleValue());
+        product.setPrice(request.price());
         product.setCategory(ProductCategories.valueOf(request.category().toUpperCase()));
         product.setCondition(ProductConditions.valueOf(request.condition().toUpperCase()));
         product.setSizeType(request.sizeType());
