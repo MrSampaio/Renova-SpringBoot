@@ -71,7 +71,7 @@ public class ProductService {
     public Product findProductById(String id) {
         // se não encontrar, lança exceção
         return repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Produto with ID " + id + "not found."));
+                .orElseThrow(() -> new RuntimeException("Product with ID " + id + "not found."));
     }
 
     public List<Product> findVisibleProducts(String name, User user) {
