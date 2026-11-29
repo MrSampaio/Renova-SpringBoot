@@ -1,14 +1,15 @@
 package com.renova.renova.features.products;
 
 import com.renova.renova.features.products.dto.CreateProductRequest;
+import com.renova.renova.features.user.User;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @RestController
@@ -19,7 +20,6 @@ public class ProductController {
     @Autowired
     private ProductService productService;
 
-    // POST /products
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<Product> createProduct(
             @Valid @ModelAttribute CreateProductRequest request,
@@ -30,19 +30,21 @@ public class ProductController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Product>> listProducts(@RequestParam(value = "nome", required = false) String name) {
-        if (name != null && !name.isBlank()) {
-            return ResponseEntity.ok(productService.findProductsByName(name));
-        }
-        return ResponseEntity.ok(productService.listProducts());
+    public ResponseEntity<List<Product>> listProducts(
+            @RequestParam(value = "nome", required = false) String name,
+            @AuthenticationPrincipal User user
+    ) {
+        return ResponseEntity.ok(productService.findVisibleProducts(name, user));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Product> findProductById(@PathVariable String id) {
-        return ResponseEntity.ok(productService.findProductById(id));
+    public ResponseEntity<Product> getProductById(
+            @PathVariable String id,
+            @AuthenticationPrincipal User user
+    ) {
+        return ResponseEntity.ok(productService.findVisibleProductById(id, user));
     }
 
-    // edição de produtos
     @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<Product> updateProduct(
             @PathVariable String id,
