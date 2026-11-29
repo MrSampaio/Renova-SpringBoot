@@ -11,6 +11,7 @@ import lombok.Setter;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -31,7 +32,8 @@ public class Product {
     private String description;
 
     @Positive(message = "Insira um preço válido maior que zero.")
-    private double price;
+    @Column(nullable = false, precision = 11, scale = 2)
+    private BigDecimal price;
 
     @Enumerated(EnumType.STRING)
     @NotNull(message = "O status do produto é obrigatório.")
