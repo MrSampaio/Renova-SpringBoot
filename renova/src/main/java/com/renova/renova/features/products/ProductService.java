@@ -2,10 +2,14 @@ package com.renova.renova.features.products;
 
 import com.renova.renova.features.cart.CartRepository;
 import com.renova.renova.features.products.dto.CreateProductRequest;
+import com.renova.renova.features.user.User;
+import com.renova.renova.features.user.UserRole;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -67,7 +71,34 @@ public class ProductService {
     public Product findProductById(String id) {
         // se não encontrar, lança exceção
         return repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Produto com o ID " + id + "não encontrado."));
+                .orElseThrow(() -> new RuntimeException("Produto with ID " + id + "not found."));
+    }
+
+    public List<Product> findVisibleProducts(String name, User user) {
+        boolean isEmployee = user != null && user.getUserRole() == UserRole.EMPLOYEE;
+
+        List<Product> products = (name != null && !name.isBlank())
+                ? findProductsByName(name)
+                : (isEmployee ? repository.findAll() : repository.findByStatus(ProductStatus.AVAILABLE));
+
+        if (!isEmployee) {
+            return products.stream()
+                    .filter(p -> p.getStatus() == ProductStatus.AVAILABLE)
+                    .toList();
+        }
+
+        return products;
+    }
+
+    public Product findVisibleProductById(String id, User user) {
+        Product product = findProductById(id);
+        boolean isEmployee = user != null && user.getUserRole() == UserRole.EMPLOYEE;
+
+        if (!isEmployee && product.getStatus() != ProductStatus.AVAILABLE) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found");
+        }
+
+        return product;
     }
 
     public Product updateProduct(

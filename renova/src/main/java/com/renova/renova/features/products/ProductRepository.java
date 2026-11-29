@@ -5,4 +5,4 @@ import java.util.List;
 
 public interface ProductRepository extends JpaRepository<Product, String> {
     List<Product> findByProductNameContainingIgnoreCase(String name);
-}
+    List<Product> findByStatus(ProductStatus status);}

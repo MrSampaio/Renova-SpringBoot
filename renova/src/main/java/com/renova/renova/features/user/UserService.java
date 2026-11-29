@@ -21,8 +21,6 @@ public class UserService {
         return userRepository.findByEmail(email);
     }
 
-
-
     @Transactional
     public User updateProfile(User authenticatedUser, UpdateProfileRequest data) {
         User user = userRepository.findById(authenticatedUser.getUserId())
