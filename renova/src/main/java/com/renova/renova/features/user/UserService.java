@@ -30,7 +30,7 @@ public class UserService {
 
         String normalizedEmail = data.email().trim().toLowerCase();
 
-        // Verifica se outro usuário já utiliza o novo e-mail
+        // verifica se outro usuário já utiliza o novo e-mail
         User existingWithEmail = (User) userRepository.findByEmail(normalizedEmail);
         if (existingWithEmail != null && !existingWithEmail.getUserId().equals(user.getUserId())) {
             throw new ResponseStatusException(
@@ -41,11 +41,13 @@ public class UserService {
 
         user.setName(data.name().trim());
         user.setEmail(normalizedEmail);
-        user.setPhone(
-                (data.phone() != null && !data.phone().isBlank()) ? data.phone().trim() : null
-        );
 
-        // Atualização opcional de senha
+        String digitsOnlyPhone = (data.phone() != null)
+                ? data.phone().replaceAll("\\D", "")
+                : "";
+        user.setPhone(digitsOnlyPhone.isEmpty() ? null : digitsOnlyPhone);
+
+        // atualização opcional de senha
         if (data.newPassword() != null && !data.newPassword().isBlank()) {
             if (data.currentPassword() == null || data.currentPassword().isBlank()) {
                 throw new ResponseStatusException(
