@@ -5,6 +5,7 @@ import com.renova.renova.features.orders.OrderStatus;
 import com.renova.renova.features.orders.PaymentMethod;
 import com.renova.renova.features.products.Product;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -15,7 +16,7 @@ public record OrderResponse(
         String customerEmail,
         String customerPhone,
         List<Product> items,
-        double totalPrice,
+        BigDecimal totalPrice,
         PaymentMethod paymentMethod,
         OrderStatus status,
         LocalDateTime createdAt,

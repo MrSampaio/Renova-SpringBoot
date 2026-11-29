@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -39,8 +40,8 @@ public class Order {
     )
     private List<Product> products = new ArrayList<>();
 
-    @Column(nullable = false)
-    private double totalPrice;
+    @Column(nullable = false, precision = 13, scale = 2)
+    private BigDecimal totalPrice;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
