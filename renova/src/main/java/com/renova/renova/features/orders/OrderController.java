@@ -14,7 +14,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/orders")
-@CrossOrigin(origins = "http://localhost:4200", allowCredentials = "true")
+@CrossOrigin(origins = "${app.frontend.url:http://localhost:4200}", allowCredentials = "true")
 public class OrderController {
 
     @Autowired

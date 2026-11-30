@@ -6,6 +6,7 @@ import com.renova.renova.security.TokenService;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
@@ -15,8 +16,14 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/users")
-@CrossOrigin(origins = "http://localhost:4200", allowCredentials = "true")
+@CrossOrigin(origins = "${app.frontend.url:http://localhost:4200}", allowCredentials = "true")
 public class UserController {
+
+    @Value("${app.cookie.secure:false}")
+    private boolean cookieSecure;
+
+    @Value("${app.cookie.same-site:Lax}")
+    private String cookieSameSite;
 
     @Autowired
     private UserService userService;
@@ -47,14 +54,13 @@ public class UserController {
         User updatedUser = userService.updateProfile(authenticatedUser, data);
 
         // renova o cookie JWT caso o e-mail tenha sido alterado
-//        TokenService tokenService;
         String newToken = tokenService.generateToken(updatedUser);
         ResponseCookie cookie = ResponseCookie.from("jwt_token", newToken)
                 .httpOnly(true)
-                .secure(false) // mudar para true em produção (HTTPS)
+                .secure(cookieSecure)
                 .path("/")
                 .maxAge(7200)
-                .sameSite("Lax")
+                .sameSite(cookieSameSite)
                 .build();
 
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());

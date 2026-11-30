@@ -10,6 +10,7 @@ import com.renova.renova.security.TokenService;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
@@ -25,10 +26,16 @@ import java.util.Objects;
 
 @RestController
 @RequestMapping("auth")
-@CrossOrigin(origins = "http://localhost:4200", allowCredentials = "true")
+@CrossOrigin(origins = "${app.frontend.url:http://localhost:4200}", allowCredentials = "true")
 public class AuthController {
 
     private static final String JWT_COOKIE_NAME = "jwt_token";
+
+    @Value("${app.cookie.secure:false}")
+    private boolean cookieSecure;
+
+    @Value("${app.cookie.same-site:Lax}")
+    private String cookieSameSite;
 
     @Autowired
     AuthenticationManager authManager;
@@ -89,10 +96,10 @@ public class AuthController {
 
         ResponseCookie cleanCookie = ResponseCookie.from(JWT_COOKIE_NAME, "")
                 .httpOnly(true)
-                .secure(false) // mudar para true em produção
+                .secure(cookieSecure)
                 .path("/")
                 .maxAge(0)
-                .sameSite("Lax")
+                .sameSite(cookieSameSite)
                 .build();
 
         response.addHeader(HttpHeaders.SET_COOKIE, cleanCookie.toString());
@@ -103,10 +110,10 @@ public class AuthController {
     private void addJwtCookie(HttpServletResponse response, String token) {
         ResponseCookie cookie = ResponseCookie.from(JWT_COOKIE_NAME, token)
                 .httpOnly(true)
-                .secure(false) // mudar para true em produção (HTTPS)
+                .secure(cookieSecure)
                 .path("/")
                 .maxAge(7200)
-                .sameSite("Lax")
+                .sameSite(cookieSameSite)
                 .build();
 
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
