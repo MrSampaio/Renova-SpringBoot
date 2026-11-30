@@ -11,6 +11,11 @@ public interface BookingRepository extends JpaRepository<Booking, String> {
     // lista todas as reservas de um usuário específico
     List<Booking> findByUserId(String userId);
 
-    @Query(value = "SELECT b.*, u.name as customer_name FROM bookings b JOIN users u ON b.user_id = u.user_id WHERE u.name LIKE %:customerName%", nativeQuery = true)
+    @Query(
+            value = "SELECT b.*, u.name AS customer_name FROM bookings b " +
+                    "JOIN users u ON b.user_id = u.user_id " +
+                    "WHERE LOWER(u.name) LIKE LOWER(CONCAT('%', :customerName, '%'))",
+            nativeQuery = true
+    )
     List<Booking> findByCustomerNameContaining(@Param("customerName") String customerName);
 }
